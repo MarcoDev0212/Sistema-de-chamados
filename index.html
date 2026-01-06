@@ -1,0 +1,2716 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChamadosTI | Sistema de Gestão de Chamados</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #3b82f6;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --border-radius: 10px;
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--gray-800);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Container principal com layout de dashboard */
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar profissional */
+        .sidebar {
+            background: linear-gradient(180deg, var(--dark) 0%, #0f172a 100%);
+            color: white;
+            padding: 2rem 1.5rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            box-shadow: var(--shadow-xl);
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 3rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .nav-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray-400);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.875rem 1rem;
+            border-radius: 8px;
+            color: var(--gray-300);
+            text-decoration: none;
+            margin-bottom: 6px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .nav-item.active i {
+            color: var(--primary-light);
+        }
+
+        .company-list {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .company-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        .company-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* Cores diferentes para cada empresa */
+        .company-bestcred .company-dot { background: #3b82f6; }
+        .company-maxicred .company-dot { background: #8b5cf6; }
+        .company-daycred .company-dot { background: #10b981; }
+        .company-bxcred .company-dot { background: #f59e0b; }
+        .company-apapa .company-dot { background: #ef4444; }
+
+        /* Conteúdo principal */
+        .main-content {
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        /* Header do conteúdo */
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .header-left h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .header-left p {
+            color: var(--gray-500);
+            font-size: 0.95rem;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Cards de estatísticas */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--gray-200);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .stat-card.primary::before { background: var(--primary); }
+        .stat-card.success::before { background: var(--success); }
+        .stat-card.warning::before { background: var(--warning); }
+        .stat-card.danger::before { background: var(--danger); }
+        .stat-card.info::before { background: var(--info); }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .stat-card.primary .stat-icon {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+        }
+
+        .stat-card.success .stat-icon {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .stat-card.warning .stat-icon {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .stat-card.danger .stat-icon {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .stat-card.info .stat-icon {
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--info);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .stat-trend.positive { color: var(--success); }
+        .stat-trend.negative { color: var(--danger); }
+
+        /* Painéis principais */
+        .main-panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1200px) {
+            .main-panels {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--gray-200);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-body {
+            padding: 1.5rem;
+        }
+
+        /* Gráficos */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Formulário profissional */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 0.9rem;
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--danger);
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1.5px solid var(--gray-300);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+            pointer-events: none;
+        }
+
+        .input-with-icon select, .input-with-icon input {
+            padding-right: 3rem;
+        }
+
+        .datetime-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Botões profissionais */
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #0da271 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, var(--info) 0%, #0891b2 100%);
+            color: white;
+        }
+
+        /* Tabela profissional */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--gray-200);
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        thead {
+            background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+        }
+
+        th {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--gray-700);
+            border-bottom: 2px solid var(--gray-200);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--gray-200);
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        /* Badges e indicadores */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .status-aberto {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+        }
+
+        .status-concluido {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-pendente {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-urgente {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .company-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        /* Switch para concluir chamado */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--gray-300);
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--success);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Botões de ação */
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        .action-btn.view {
+            background: var(--primary);
+        }
+
+        .action-btn.edit {
+            background: var(--warning);
+        }
+
+        .action-btn.delete {
+            background: var(--danger);
+        }
+
+        .action-btn.complete {
+            background: var(--success);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* Modais */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            max-width: 800px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-xl);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Tabela de estatísticas por empresa */
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .stats-table th,
+        .stats-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .stats-table th {
+            background: var(--gray-50);
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .stats-table tr:hover {
+            background: var(--gray-50);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.25rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Responsividade */
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .mobile-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 1rem;
+                background: white;
+                box-shadow: var(--shadow);
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .datetime-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+        }
+
+        /* Estados do sistema */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gray-300);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--gray-500);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--gray-300);
+        }
+
+        /* Filtros e busca */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 300px;
+        }
+
+        .search-box input {
+            padding-left: 2.5rem;
+            width: 100%;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-400);
+        }
+
+        /* Filtros avançados */
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 1.5px solid var(--gray-300);
+            border-radius: 8px;
+            background: white;
+            font-size: 0.9rem;
+            min-width: 150px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar Profissional -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <div class="logo-text">ChamadosTI</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">Principal</div>
+                <a href="#" class="nav-item active" onclick="showSection('dashboard')">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('novo-chamado')">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Novo Chamado</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('chamados')">
+                    <i class="fas fa-list-alt"></i>
+                    <span>Todos Chamados</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showSection('estatisticas')">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Estatísticas</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-title">Relatórios</div>
+                <a href="#" class="nav-item" onclick="exportData('excel')">
+                    <i class="fas fa-file-excel"></i>
+                    <span>Exportar Excel</span>
+                </a>
+                <a href="#" class="nav-item" onclick="exportData('csv')">
+                    <i class="fas fa-file-csv"></i>
+                    <span>Exportar CSV</span>
+                </a>
+                <a href="#" class="nav-item" onclick="showRelatorioEmpresa()">
+                    <i class="fas fa-building"></i>
+                    <span>Por Empresa</span>
+                </a>
+            </div>
+            
+            <div class="nav-section company-list">
+                <div class="nav-title">Empresas</div>
+                <div class="company-item company-bestcred">
+                    <div class="company-dot"></div>
+                    <span>Bestcred</span>
+                </div>
+                <div class="company-item company-maxicred">
+                    <div class="company-dot"></div>
+                    <span>Maxicred</span>
+                </div>
+                <div class="company-item company-daycred">
+                    <div class="company-dot"></div>
+                    <span>Daycred</span>
+                </div>
+                <div class="company-item company-bxcred">
+                    <div class="company-dot"></div>
+                    <span>Bxcred</span>
+                </div>
+                <div class="company-item company-apapa">
+                    <div class="company-dot"></div>
+                    <span>Apapa</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: auto; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+                <div class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Configurações</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sair do Sistema</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <!-- Dashboard -->
+            <section id="dashboard-section" class="content-section active">
+                <div class="content-header">
+                    <div class="header-left">
+                        <h1>Dashboard</h1>
+                        <p>Visão geral dos chamados e estatísticas</p>
+                    </div>
+                    <div class="header-right">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Buscar chamados..." id="searchInput" onkeyup="searchChamados()">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stats-cards">
+                    <div class="stat-card primary">
+                        <div class="stat-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <div class="stat-number" id="totalChamados">0</div>
+                        <div class="stat-label">Total de Chamados</div>
+                    </div>
+                    
+                    <div class="stat-card success">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-number" id="chamadosConcluidos">0</div>
+                        <div class="stat-label">Concluídos</div>
+                    </div>
+                    
+                    <div class="stat-card warning">
+                        <div class="stat-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-number" id="chamadosAbertos">0</div>
+                        <div class="stat-label">Em Aberto</div>
+                    </div>
+                    
+                    <div class="stat-card danger">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="stat-number" id="chamadosUrgentes">0</div>
+                        <div class="stat-label">Urgentes</div>
+                    </div>
+
+                    <div class="stat-card info">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-number" id="taxaConclusao">0%</div>
+                        <div class="stat-label">Taxa de Conclusão</div>
+                    </div>
+                </div>
+                
+                <div class="main-panels">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-list-ol"></i> Chamados Recentes</h3>
+                            <button class="btn btn-secondary btn-sm" onclick="showSection('chamados')">
+                                Ver Todos
+                            </button>
+                        </div>
+                        <div class="panel-body">
+                            <div class="table-container">
+                                <table id="recentTable">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Empresa</th>
+                                            <th>Cliente</th>
+                                            <th>Status</th>
+                                            <th>Responsável</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentChamadosBody">
+                                        <!-- Preenchido via JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-chart-pie"></i> Status dos Chamados</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="chart-container">
+                                <canvas id="statusChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Novo Chamado -->
+            <section id="novo-chamado-section" class="content-section" style="display: none;">
+                <div class="content-header">
+                    <div class="header-left">
+                        <h1 id="formTitle">Novo Chamado</h1>
+                        <p id="formSubtitle">Preencha os dados para registrar um novo chamado</p>
+                    </div>
+                    <div class="header-right">
+                        <span class="status-badge status-pendente" id="formModeBadge">
+                            <i class="fas fa-plus-circle"></i> MODO: NOVO
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-body">
+                        <form id="chamadoForm">
+                            <input type="hidden" id="chamadoId">
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="empresa" class="required">EMPRESA</label>
+                                    <div class="input-with-icon">
+                                        <select id="empresa" required>
+                                            <option value="">Selecione uma empresa</option>
+                                            <option value="Bestcred">Bestcred</option>
+                                            <option value="Maxicred">Maxicred</option>
+                                            <option value="Daycred">Daycred</option>
+                                            <option value="Bxcred">Bxcred</option>
+                                            <option value="Apapa">Apapa</option>
+                                        </select>
+                                        <i class="fas fa-building"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="pessoa" class="required">CLIENTE</label>
+                                    <div class="input-with-icon">
+                                        <input type="text" id="pessoa" placeholder="Nome do cliente" required>
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="sla">SLA (horas)</label>
+                                    <div class="input-with-icon">
+                                        <select id="sla">
+                                            <option value="">Sem SLA definido</option>
+                                            <option value="1">1 hora (Crítico)</option>
+                                            <option value="2">2 horas (Urgente)</option>
+                                            <option value="4">4 horas (Alta Prioridade)</option>
+                                            <option value="8">8 horas (Média Prioridade)</option>
+                                            <option value="12">12 horas (Baixa Prioridade)</option>
+                                            <option value="24">24 horas</option>
+                                            <option value="48">48 horas</option>
+                                        </select>
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="inicio" class="required">INÍCIO</label>
+                                    <div class="datetime-group">
+                                        <div class="input-with-icon">
+                                            <input type="date" id="inicioData" required>
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </div>
+                                        <div class="input-with-icon">
+                                            <input type="time" id="inicioHora" required>
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="final" class="required">FINAL</label>
+                                    <div class="datetime-group">
+                                        <div class="input-with-icon">
+                                            <input type="date" id="finalData" required>
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </div>
+                                        <div class="input-with-icon">
+                                            <input type="time" id="finalHora" required>
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="responsavel" class="required">RESPONSÁVEL</label>
+                                    <div class="input-with-icon">
+                                        <select id="responsavel" required>
+                                            <option value="">Selecione um responsável</option>
+                                            <option value="Marco">Marco</option>
+                                            <option value="Leonardo">Leonardo</option>
+                                            <option value="Gustavo">Gustavo</option>
+                                        </select>
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="assunto" class="required">ASSUNTO</label>
+                                <textarea id="assunto" placeholder="Descreva detalhadamente o problema do cliente" required></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="observacao">OBSERVAÇÃO</label>
+                                <textarea id="observacao" placeholder="Informe observações relevantes (opcional)"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="solucao" class="required">SOLUÇÃO</label>
+                                <textarea id="solucao" placeholder="Descreva como o caso foi resolvido" required></textarea>
+                            </div>
+                            
+                            <div class="button-group">
+                                <button type="submit" class="btn btn-primary" id="submitBtn">
+                                    <i class="fas fa-save"></i> Registrar Chamado
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="resetBtn">
+                                    <i class="fas fa-eraser"></i> Limpar Formulário
+                                </button>
+                                <button type="button" class="btn btn-warning" id="updateBtn" style="display: none;">
+                                    <i class="fas fa-save"></i> Atualizar Chamado
+                                </button>
+                                <button type="button" class="btn btn-secondary" id="cancelEditBtn" style="display: none;">
+                                    <i class="fas fa-times"></i> Cancelar Edição
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Todos os Chamados -->
+            <section id="chamados-section" class="content-section" style="display: none;">
+                <div class="content-header">
+                    <div class="header-left">
+                        <h1>Todos os Chamados</h1>
+                        <p>Gerencie e visualize todos os chamados registrados</p>
+                    </div>
+                    <div class="header-right">
+                        <div class="filters">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Buscar chamados..." id="searchTableInput" onkeyup="searchTable()">
+                            </div>
+                            <select class="filter-select" id="filterEmpresa" onchange="filterTable()">
+                                <option value="">Todas Empresas</option>
+                                <option value="Bestcred">Bestcred</option>
+                                <option value="Maxicred">Maxicred</option>
+                                <option value="Daycred">Daycred</option>
+                                <option value="Bxcred">Bxcred</option>
+                                <option value="Apapa">Apapa</option>
+                            </select>
+                            <select class="filter-select" id="filterStatus" onchange="filterTable()">
+                                <option value="">Todos Status</option>
+                                <option value="aberto">Em Aberto</option>
+                                <option value="concluido">Concluído</option>
+                                <option value="pendente">Pendente</option>
+                                <option value="urgente">Urgente</option>
+                            </select>
+                            <select class="filter-select" id="filterResponsavel" onchange="filterTable()">
+                                <option value="">Todos Responsáveis</option>
+                                <option value="Marco">Marco</option>
+                                <option value="Leonardo">Leonardo</option>
+                                <option value="Gustavo">Gustavo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel">
+                    <div class="panel-body">
+                        <div class="table-container">
+                            <table id="allChamadosTable">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Empresa</th>
+                                        <th>Cliente</th>
+                                        <th>SLA</th>
+                                        <th>Início</th>
+                                        <th>Final</th>
+                                        <th>Responsável</th>
+                                        <th>Status</th>
+                                        <th>Concluído</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allChamadosBody">
+                                    <!-- Preenchido via JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="emptyTableMessage" class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <h3>Nenhum chamado encontrado</h3>
+                            <p>Comece criando um novo chamado ou ajuste os filtros de busca.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Estatísticas -->
+            <section id="estatisticas-section" class="content-section" style="display: none;">
+                <div class="content-header">
+                    <div class="header-left">
+                        <h1>Estatísticas Detalhadas</h1>
+                        <p>Análise completa dos chamados por empresa e período</p>
+                    </div>
+                    <div class="header-right">
+                        <div class="filters">
+                            <select class="filter-select" id="periodoEstatisticas" onchange="atualizarEstatisticasDetalhadas()">
+                                <option value="all">Todos os Períodos</option>
+                                <option value="today">Hoje</option>
+                                <option value="week">Esta Semana</option>
+                                <option value="month">Este Mês</option>
+                                <option value="quarter">Este Trimestre</option>
+                                <option value="year">Este Ano</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="main-panels">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-building"></i> Chamados por Empresa</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="chart-container">
+                                <canvas id="empresaChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-chart-line"></i> Tendência Mensal</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="chart-container">
+                                <canvas id="tendenciaChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel" style="margin-top: 2rem;">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-table"></i> Estatísticas Detalhadas por Empresa</h3>
+                    </div>
+                    <div class="panel-body">
+                        <table class="stats-table">
+                            <thead>
+                                <tr>
+                                    <th>Empresa</th>
+                                    <th>Total</th>
+                                    <th>Concluídos</th>
+                                    <th>Em Aberto</th>
+                                    <th>Taxa de Conclusão</th>
+                                    <th>Média SLA</th>
+                                    <th>Tempo Médio</th>
+                                </tr>
+                            </thead>
+                            <tbody id="estatisticasEmpresaBody">
+                                <!-- Preenchido via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="main-panels" style="margin-top: 2rem;">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-user-tie"></i> Desempenho por Responsável</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="chart-container">
+                                <canvas id="responsavelChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-clock"></i> Distribuição por SLA</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="chart-container">
+                                <canvas id="slaChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal de Detalhes -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-info-circle"></i> Detalhes do Chamado</h3>
+                <button class="action-btn delete" onclick="closeModal('detailModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="detailModalContent">
+                <!-- Conteúdo preenchido via JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('detailModal')">
+                    Fechar
+                </button>
+                <button class="btn btn-success" id="concluirModalBtn" onclick="concluirChamadoModal()">
+                    <i class="fas fa-check"></i> Marcar como Concluído
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Exportação -->
+    <div class="modal" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-export"></i> Exportar Dados</h3>
+                <button class="action-btn delete" onclick="closeModal('exportModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Selecione o formato de exportação:</p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem;">
+                    <div class="option-card" onclick="selectExportFormat('excel')" id="excelOption" style="border: 2px solid var(--primary); background: rgba(37, 99, 235, 0.05);">
+                        <div style="text-align: center; padding: 2rem 1rem;">
+                            <i class="fas fa-file-excel" style="font-size: 3rem; color: var(--success); margin-bottom: 1rem;"></i>
+                            <h4 style="margin-bottom: 0.5rem;">Excel (XLSX)</h4>
+                            <p style="color: var(--gray-600); font-size: 0.9rem;">Formato profissional com formatação</p>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectExportFormat('csv')" id="csvOption">
+                        <div style="text-align: center; padding: 2rem 1rem;">
+                            <i class="fas fa-file-csv" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                            <h4 style="margin-bottom: 0.5rem;">CSV Simples</h4>
+                            <p style="color: var(--gray-600); font-size: 0.9rem;">Compatível com qualquer planilha</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('exportModal')">
+                    Cancelar
+                </button>
+                <button class="btn btn-primary" onclick="performExport()">
+                    <i class="fas fa-download"></i> Exportar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Relatório por Empresa -->
+    <div class="modal" id="relatorioEmpresaModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-building"></i> Relatório por Empresa</h3>
+                <button class="action-btn delete" onclick="closeModal('relatorioEmpresaModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="filters" style="margin-bottom: 1.5rem;">
+                    <select class="filter-select" id="empresaRelatorio" onchange="gerarRelatorioEmpresa()">
+                        <option value="">Todas as Empresas</option>
+                        <option value="Bestcred">Bestcred</option>
+                        <option value="Maxicred">Maxicred</option>
+                        <option value="Daycred">Daycred</option>
+                        <option value="Bxcred">Bxcred</option>
+                        <option value="Apapa">Apapa</option>
+                    </select>
+                    <select class="filter-select" id="periodoRelatorio" onchange="gerarRelatorioEmpresa()">
+                        <option value="all">Todos os Períodos</option>
+                        <option value="today">Hoje</option>
+                        <option value="week">Esta Semana</option>
+                        <option value="month">Este Mês</option>
+                        <option value="quarter">Este Trimestre</option>
+                        <option value="year">Este Ano</option>
+                    </select>
+                </div>
+                
+                <div id="relatorioEmpresaContent">
+                    <!-- Conteúdo do relatório será gerado aqui -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('relatorioEmpresaModal')">
+                    Fechar
+                </button>
+                <button class="btn btn-primary" onclick="exportarRelatorioEmpresa()">
+                    <i class="fas fa-download"></i> Exportar Relatório
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de estado
+        let chamados = [];
+        let modoEdicao = false;
+        let chamadoEditandoId = null;
+        let selectedExportFormat = 'excel';
+        let currentSection = 'dashboard';
+        let charts = {};
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            carregarChamados();
+            inicializarDashboard();
+            configurarEventos();
+            atualizarDashboardCompleto();
+            inicializarGraficos();
+        });
+
+        // Funções de navegação
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            document.getElementById(`${sectionId}-section`).style.display = 'block';
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            currentSection = sectionId;
+            
+            if (sectionId === 'chamados') {
+                atualizarTabelaCompleta();
+            } else if (sectionId === 'dashboard') {
+                atualizarDashboardCompleto();
+            } else if (sectionId === 'estatisticas') {
+                atualizarEstatisticasDetalhadas();
+            }
+        }
+
+        function inicializarDashboard() {
+            const agora = new Date();
+            const dataAtual = agora.toISOString().split('T')[0];
+            const horaAtual = agora.toTimeString().slice(0, 5);
+            
+            document.getElementById('inicioData').value = dataAtual;
+            document.getElementById('inicioHora').value = horaAtual;
+            document.getElementById('finalData').value = dataAtual;
+            document.getElementById('finalHora').value = horaAtual;
+        }
+
+        function configurarEventos() {
+            document.getElementById('chamadoForm').addEventListener('submit', salvarChamado);
+            document.getElementById('resetBtn').addEventListener('click', limparFormulario);
+            document.getElementById('updateBtn').addEventListener('click', atualizarChamado);
+            document.getElementById('cancelEditBtn').addEventListener('click', cancelarEdicao);
+        }
+
+        // Funções do sistema
+        function carregarChamados() {
+            const dados = localStorage.getItem('chamadosTI');
+            if (dados) {
+                chamados = JSON.parse(dados);
+                // Garantir que todos os chamados tenham status
+                chamados.forEach(chamado => {
+                    if (!chamado.status) chamado.status = 'aberto';
+                    if (!chamado.dataConclusao && chamado.status === 'concluido') {
+                        chamado.dataConclusao = new Date().toLocaleString('pt-BR');
+                    }
+                });
+            }
+        }
+
+        function salvarChamados() {
+            localStorage.setItem('chamadosTI', JSON.stringify(chamados));
+        }
+
+        function formatarDataHora(data, hora) {
+            const dataObj = new Date(`${data}T${hora}`);
+            return dataObj.toLocaleString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Funções do formulário
+        function entrarModoEdicao() {
+            modoEdicao = true;
+            document.getElementById('formTitle').textContent = 'Editar Chamado';
+            document.getElementById('formSubtitle').textContent = 'Edite os dados do chamado selecionado';
+            document.getElementById('formModeBadge').innerHTML = '<i class="fas fa-edit"></i> MODO: EDIÇÃO';
+            document.getElementById('formModeBadge').className = 'status-badge status-pendente';
+            
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('resetBtn').style.display = 'none';
+            document.getElementById('updateBtn').style.display = 'flex';
+            document.getElementById('cancelEditBtn').style.display = 'flex';
+        }
+
+        function sairModoEdicao() {
+            modoEdicao = false;
+            chamadoEditandoId = null;
+            document.getElementById('formTitle').textContent = 'Novo Chamado';
+            document.getElementById('formSubtitle').textContent = 'Preencha os dados para registrar um novo chamado';
+            document.getElementById('formModeBadge').innerHTML = '<i class="fas fa-plus-circle"></i> MODO: NOVO';
+            document.getElementById('formModeBadge').className = 'status-badge status-pendente';
+            
+            document.getElementById('submitBtn').style.display = 'flex';
+            document.getElementById('resetBtn').style.display = 'flex';
+            document.getElementById('updateBtn').style.display = 'none';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+            
+            limparFormulario();
+        }
+
+        function limparFormulario() {
+            if (modoEdicao && !confirm('Deseja cancelar a edição? As alterações serão perdidas.')) {
+                return;
+            }
+            
+            document.getElementById('chamadoForm').reset();
+            const agora = new Date();
+            const dataAtual = agora.toISOString().split('T')[0];
+            const horaAtual = agora.toTimeString().slice(0, 5);
+            
+            document.getElementById('inicioData').value = dataAtual;
+            document.getElementById('inicioHora').value = horaAtual;
+            document.getElementById('finalData').value = dataAtual;
+            document.getElementById('finalHora').value = horaAtual;
+            document.getElementById('chamadoId').value = '';
+            
+            if (modoEdicao) {
+                sairModoEdicao();
+            }
+        }
+
+        function salvarChamado(e) {
+            e.preventDefault();
+            
+            const chamado = {
+                id: Date.now(),
+                empresa: document.getElementById('empresa').value,
+                pessoa: document.getElementById('pessoa').value,
+                sla: document.getElementById('sla').value,
+                inicioData: document.getElementById('inicioData').value,
+                inicioHora: document.getElementById('inicioHora').value,
+                finalData: document.getElementById('finalData').value,
+                finalHora: document.getElementById('finalHora').value,
+                assunto: document.getElementById('assunto').value,
+                observacao: document.getElementById('observacao').value,
+                solucao: document.getElementById('solucao').value,
+                responsavel: document.getElementById('responsavel').value,
+                dataRegistro: new Date().toLocaleString('pt-BR'),
+                status: 'aberto'
+            };
+            
+            // Validação
+            const inicio = new Date(`${chamado.inicioData}T${chamado.inicioHora}`);
+            const final = new Date(`${chamado.finalData}T${chamado.finalHora}`);
+            
+            if (final <= inicio) {
+                alert('A data/hora final deve ser posterior à data/hora inicial!');
+                return;
+            }
+            
+            chamados.push(chamado);
+            salvarChamados();
+            atualizarDashboardCompleto();
+            limparFormulario();
+            
+            showNotification('Chamado registrado com sucesso!', 'success');
+            showSection('dashboard');
+        }
+
+        function editarChamado(id) {
+            const chamado = chamados.find(c => c.id === id);
+            if (!chamado) return;
+            
+            chamadoEditandoId = id;
+            
+            document.getElementById('chamadoId').value = chamado.id;
+            document.getElementById('empresa').value = chamado.empresa;
+            document.getElementById('pessoa').value = chamado.pessoa;
+            document.getElementById('sla').value = chamado.sla || '';
+            document.getElementById('inicioData').value = chamado.inicioData;
+            document.getElementById('inicioHora').value = chamado.inicioHora;
+            document.getElementById('finalData').value = chamado.finalData;
+            document.getElementById('finalHora').value = chamado.finalHora;
+            document.getElementById('assunto').value = chamado.assunto;
+            document.getElementById('observacao').value = chamado.observacao || '';
+            document.getElementById('solucao').value = chamado.solucao;
+            document.getElementById('responsavel').value = chamado.responsavel;
+            
+            entrarModoEdicao();
+            showSection('novo-chamado');
+        }
+
+        function atualizarChamado() {
+            const chamadoAtualizado = {
+                id: chamadoEditandoId,
+                empresa: document.getElementById('empresa').value,
+                pessoa: document.getElementById('pessoa').value,
+                sla: document.getElementById('sla').value,
+                inicioData: document.getElementById('inicioData').value,
+                inicioHora: document.getElementById('inicioHora').value,
+                finalData: document.getElementById('finalData').value,
+                finalHora: document.getElementById('finalHora').value,
+                assunto: document.getElementById('assunto').value,
+                observacao: document.getElementById('observacao').value,
+                solucao: document.getElementById('solucao').value,
+                responsavel: document.getElementById('responsavel').value,
+                dataRegistro: chamados.find(c => c.id === chamadoEditandoId).dataRegistro,
+                dataAtualizacao: new Date().toLocaleString('pt-BR'),
+                status: chamados.find(c => c.id === chamadoEditandoId).status,
+                dataConclusao: chamados.find(c => c.id === chamadoEditandoId).dataConclusao
+            };
+            
+            const index = chamados.findIndex(c => c.id === chamadoEditandoId);
+            if (index !== -1) {
+                chamados[index] = chamadoAtualizado;
+                salvarChamados();
+                atualizarDashboardCompleto();
+                sairModoEdicao();
+                showNotification('Chamado atualizado com sucesso!', 'success');
+                showSection('dashboard');
+            }
+        }
+
+        function cancelarEdicao() {
+            if (confirm('Deseja cancelar a edição? As alterações serão perdidas.')) {
+                sairModoEdicao();
+            }
+        }
+
+        // Funções de conclusão de chamados
+        function toggleConclusaoChamado(id) {
+            const chamado = chamados.find(c => c.id === id);
+            if (!chamado) return;
+            
+            chamado.status = chamado.status === 'concluido' ? 'aberto' : 'concluido';
+            
+            if (chamado.status === 'concluido') {
+                chamado.dataConclusao = new Date().toLocaleString('pt-BR');
+                showNotification('Chamado marcado como concluído!', 'success');
+            } else {
+                chamado.dataConclusao = null;
+                showNotification('Chamado reaberto!', 'warning');
+            }
+            
+            salvarChamados();
+            atualizarDashboardCompleto();
+            
+            if (currentSection === 'chamados') {
+                atualizarTabelaCompleta();
+            }
+        }
+
+        function concluirChamadoModal() {
+            const chamadoId = document.getElementById('concluirModalBtn').getAttribute('data-chamado-id');
+            if (chamadoId) {
+                toggleConclusaoChamado(parseInt(chamadoId));
+                closeModal('detailModal');
+            }
+        }
+
+        // Funções do dashboard
+        function atualizarDashboardCompleto() {
+            atualizarEstatisticas();
+            atualizarChamadosRecentes();
+            atualizarGraficosDashboard();
+        }
+
+        function atualizarEstatisticas() {
+            const total = chamados.length;
+            const concluidos = chamados.filter(c => c.status === 'concluido').length;
+            const abertos = chamados.filter(c => c.status === 'aberto').length;
+            const urgentes = chamados.filter(c => {
+                if (!c.sla || c.status === 'concluido') return false;
+                const inicio = new Date(`${c.inicioData}T${c.inicioHora}`);
+                const agora = new Date();
+                const fimSLA = new Date(inicio.getTime() + (parseInt(c.sla) * 60 * 60 * 1000));
+                return agora > fimSLA;
+            }).length;
+            
+            const taxaConclusao = total > 0 ? Math.round((concluidos / total) * 100) : 0;
+            
+            document.getElementById('totalChamados').textContent = total;
+            document.getElementById('chamadosConcluidos').textContent = concluidos;
+            document.getElementById('chamadosAbertos').textContent = abertos;
+            document.getElementById('chamadosUrgentes').textContent = urgentes;
+            document.getElementById('taxaConclusao').textContent = `${taxaConclusao}%`;
+        }
+
+        function atualizarChamadosRecentes() {
+            const tbody = document.getElementById('recentChamadosBody');
+            const recentes = [...chamados]
+                .sort((a, b) => new Date(`${b.inicioData}T${b.inicioHora}`) - new Date(`${a.inicioData}T${a.inicioHora}`))
+                .slice(0, 5);
+            
+            if (recentes.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 2rem; color: var(--gray-500);">
+                            <i class="fas fa-inbox" style="font-size: 2rem; margin-bottom: 1rem; display: block;"></i>
+                            Nenhum chamado registrado
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = recentes.map(chamado => `
+                <tr>
+                    <td><strong>#${chamado.id.toString().slice(-6)}</strong></td>
+                    <td><span class="company-badge">${chamado.empresa}</span></td>
+                    <td>${chamado.pessoa}</td>
+                    <td><span class="status-badge ${getStatusClass(chamado)}">${getStatusText(chamado)}</span></td>
+                    <td>${chamado.responsavel}</td>
+                </tr>
+            `).join('');
+        }
+
+        function getStatusClass(chamado) {
+            if (chamado.status === 'concluido') return 'status-concluido';
+            if (!chamado.sla) return 'status-pendente';
+            
+            const inicio = new Date(`${chamado.inicioData}T${chamado.inicioHora}`);
+            const agora = new Date();
+            const fimSLA = new Date(inicio.getTime() + (parseInt(chamado.sla) * 60 * 60 * 1000));
+            
+            if (agora > fimSLA) return 'status-urgente';
+            
+            const tempoDecorrido = agora - inicio;
+            const tempoTotal = fimSLA - inicio;
+            if (tempoDecorrido > tempoTotal * 0.75) return 'status-pendente';
+            
+            return 'status-aberto';
+        }
+
+        function getStatusText(chamado) {
+            if (chamado.status === 'concluido') return 'Concluído';
+            if (!chamado.sla) return 'Sem SLA';
+            
+            const inicio = new Date(`${chamado.inicioData}T${chamado.inicioHora}`);
+            const agora = new Date();
+            const fimSLA = new Date(inicio.getTime() + (parseInt(chamado.sla) * 60 * 60 * 1000));
+            
+            if (agora > fimSLA) return 'Fora do SLA';
+            
+            const tempoDecorrido = agora - inicio;
+            const tempoTotal = fimSLA - inicio;
+            if (tempoDecorrido > tempoTotal * 0.75) return 'Atenção';
+            
+            return 'Em Andamento';
+        }
+
+        // Funções da tabela completa
+        function atualizarTabelaCompleta() {
+            const tbody = document.getElementById('allChamadosBody');
+            const emptyMsg = document.getElementById('emptyTableMessage');
+            
+            if (chamados.length === 0) {
+                tbody.innerHTML = '';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+            
+            emptyMsg.style.display = 'none';
+            
+            tbody.innerHTML = chamados.map(chamado => `
+                <tr>
+                    <td><strong>#${chamado.id.toString().slice(-6)}</strong></td>
+                    <td><span class="company-badge">${chamado.empresa}</span></td>
+                    <td>${chamado.pessoa}</td>
+                    <td>${chamado.sla ? `${chamado.sla}h` : 'Sem SLA'}</td>
+                    <td>${formatarDataHora(chamado.inicioData, chamado.inicioHora)}</td>
+                    <td>${formatarDataHora(chamado.finalData, chamado.finalHora)}</td>
+                    <td>${chamado.responsavel}</td>
+                    <td><span class="status-badge ${getStatusClass(chamado)}">${getStatusText(chamado)}</span></td>
+                    <td>
+                        <label class="switch">
+                            <input type="checkbox" ${chamado.status === 'concluido' ? 'checked' : ''} 
+                                   onchange="toggleConclusaoChamado(${chamado.id})">
+                            <span class="slider"></span>
+                        </label>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view" onclick="verDetalhes(${chamado.id})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="action-btn edit" onclick="editarChamado(${chamado.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete" onclick="excluirChamado(${chamado.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function verDetalhes(id) {
+            const chamado = chamados.find(c => c.id === id);
+            if (!chamado) return;
+            
+            const modalContent = document.getElementById('detailModalContent');
+            modalContent.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div>
+                        <h4 style="color: var(--gray-700); margin-bottom: 1rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem;">Informações Básicas</h4>
+                        <p><strong>ID:</strong> #${chamado.id.toString().slice(-6)}</p>
+                        <p><strong>Empresa:</strong> ${chamado.empresa}</p>
+                        <p><strong>Cliente:</strong> ${chamado.pessoa}</p>
+                        <p><strong>SLA:</strong> ${chamado.sla ? `${chamado.sla} horas` : 'Não definido'}</p>
+                        <p><strong>Responsável:</strong> ${chamado.responsavel}</p>
+                        <p><strong>Status:</strong> <span class="status-badge ${getStatusClass(chamado)}">${getStatusText(chamado)}</span></p>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--gray-700); margin-bottom: 1rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem;">Datas</h4>
+                        <p><strong>Início:</strong> ${formatarDataHora(chamado.inicioData, chamado.inicioHora)}</p>
+                        <p><strong>Final:</strong> ${formatarDataHora(chamado.finalData, chamado.finalHora)}</p>
+                        <p><strong>Registro:</strong> ${chamado.dataRegistro}</p>
+                        ${chamado.dataAtualizacao ? `<p><strong>Atualização:</strong> ${chamado.dataAtualizacao}</p>` : ''}
+                        ${chamado.dataConclusao ? `<p><strong>Conclusão:</strong> ${chamado.dataConclusao}</p>` : ''}
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem;">
+                    <h4 style="color: var(--gray-700); margin-bottom: 1rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem;">Assunto</h4>
+                    <div style="background: var(--gray-50); padding: 1rem; border-radius: 8px; border: 1px solid var(--gray-200);">
+                        ${chamado.assunto}
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem;">
+                    <h4 style="color: var(--gray-700); margin-bottom: 1rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem;">Observação</h4>
+                    <div style="background: var(--gray-50); padding: 1rem; border-radius: 8px; border: 1px solid var(--gray-200);">
+                        ${chamado.observacao || 'Nenhuma observação registrada'}
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem;">
+                    <h4 style="color: var(--gray-700); margin-bottom: 1rem; border-bottom: 1px solid var(--gray-200); padding-bottom: 0.5rem;">Solução</h4>
+                    <div style="background: var(--gray-50); padding: 1rem; border-radius: 8px; border: 1px solid var(--gray-200);">
+                        ${chamado.solucao}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('concluirModalBtn').setAttribute('data-chamado-id', chamado.id);
+            if (chamado.status === 'concluido') {
+                document.getElementById('concluirModalBtn').innerHTML = '<i class="fas fa-undo"></i> Reabrir Chamado';
+                document.getElementById('concluirModalBtn').className = 'btn btn-warning';
+            } else {
+                document.getElementById('concluirModalBtn').innerHTML = '<i class="fas fa-check"></i> Marcar como Concluído';
+                document.getElementById('concluirModalBtn').className = 'btn btn-success';
+            }
+            
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        function excluirChamado(id) {
+            if (confirm('Tem certeza que deseja excluir este chamado? Esta ação não pode ser desfeita.')) {
+                chamados = chamados.filter(c => c.id !== id);
+                salvarChamados();
+                atualizarDashboardCompleto();
+                if (currentSection === 'chamados') {
+                    atualizarTabelaCompleta();
+                }
+                showNotification('Chamado excluído com sucesso!', 'success');
+            }
+        }
+
+        // Funções de busca e filtro
+        function searchTable() {
+            const termo = document.getElementById('searchTableInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#allChamadosBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(termo) ? '' : 'none';
+            });
+        }
+
+        function filterTable() {
+            const empresa = document.getElementById('filterEmpresa').value;
+            const status = document.getElementById('filterStatus').value;
+            const responsavel = document.getElementById('filterResponsavel').value;
+            const rows = document.querySelectorAll('#allChamadosBody tr');
+            
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const rowEmpresa = cells[1]?.textContent.trim();
+                const rowStatus = cells[7]?.querySelector('.status-badge')?.textContent.trim().toLowerCase();
+                const rowResponsavel = cells[6]?.textContent.trim();
+                
+                const showEmpresa = !empresa || rowEmpresa === empresa;
+                const showStatus = !status || 
+                    (status === 'aberto' && rowStatus !== 'concluído') ||
+                    (status === 'concluido' && rowStatus === 'concluído') ||
+                    (status === 'pendente' && rowStatus.includes('atenção')) ||
+                    (status === 'urgente' && rowStatus.includes('fora do sla'));
+                const showResponsavel = !responsavel || rowResponsavel === responsavel;
+                
+                row.style.display = showEmpresa && showStatus && showResponsavel ? '' : 'none';
+            });
+        }
+
+        // Funções de gráficos
+        function inicializarGraficos() {
+            // Inicializar gráficos vazios
+            charts.statusChart = new Chart(document.getElementById('statusChart'), {
+                type: 'doughnut',
+                data: { datasets: [] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+            
+            charts.empresaChart = new Chart(document.getElementById('empresaChart'), {
+                type: 'bar',
+                data: { datasets: [] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+            
+            charts.tendenciaChart = new Chart(document.getElementById('tendenciaChart'), {
+                type: 'line',
+                data: { datasets: [] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+            
+            charts.responsavelChart = new Chart(document.getElementById('responsavelChart'), {
+                type: 'bar',
+                data: { datasets: [] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+            
+            charts.slaChart = new Chart(document.getElementById('slaChart'), {
+                type: 'pie',
+                data: { datasets: [] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function atualizarGraficosDashboard() {
+            atualizarGraficoStatus();
+        }
+
+        function atualizarGraficoStatus() {
+            const statusCounts = {
+                'Concluído': chamados.filter(c => c.status === 'concluido').length,
+                'Em Andamento': chamados.filter(c => c.status === 'aberto' && getStatusText(c) === 'Em Andamento').length,
+                'Atenção': chamados.filter(c => c.status === 'aberto' && getStatusText(c) === 'Atenção').length,
+                'Fora do SLA': chamados.filter(c => c.status === 'aberto' && getStatusText(c) === 'Fora do SLA').length,
+                'Sem SLA': chamados.filter(c => c.status === 'aberto' && getStatusText(c) === 'Sem SLA').length
+            };
+            
+            const ctx = document.getElementById('statusChart').getContext('2d');
+            
+            if (charts.statusChart) {
+                charts.statusChart.destroy();
+            }
+            
+            charts.statusChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(statusCounts),
+                    datasets: [{
+                        data: Object.values(statusCounts),
+                        backgroundColor: [
+                            '#10b981',
+                            '#3b82f6',
+                            '#f59e0b',
+                            '#ef4444',
+                            '#94a3b8'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw || 0;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                    return `${label}: ${value} (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Funções de estatísticas
+        function atualizarEstatisticasDetalhadas() {
+            const periodo = document.getElementById('periodoEstatisticas').value;
+            const chamadosFiltrados = filtrarPorPeriodo(chamados, periodo);
+            
+            atualizarGraficoEmpresas(chamadosFiltrados);
+            atualizarGraficoTendencia(chamadosFiltrados);
+            atualizarGraficoResponsavel(chamadosFiltrados);
+            atualizarGraficoSLA(chamadosFiltrados);
+            atualizarTabelaEstatisticas(chamadosFiltrados);
+        }
+
+        function filtrarPorPeriodo(chamadosList, periodo) {
+            const agora = new Date();
+            
+            switch(periodo) {
+                case 'today':
+                    const hoje = agora.toISOString().split('T')[0];
+                    return chamadosList.filter(c => c.inicioData === hoje);
+                case 'week':
+                    const umaSemanaAtras = new Date(agora.getTime() - 7 * 24 * 60 * 60 * 1000);
+                    return chamadosList.filter(c => new Date(`${c.inicioData}T${c.inicioHora}`) >= umaSemanaAtras);
+                case 'month':
+                    const umMesAtras = new Date(agora.getTime() - 30 * 24 * 60 * 60 * 1000);
+                    return chamadosList.filter(c => new Date(`${c.inicioData}T${c.inicioHora}`) >= umMesAtras);
+                case 'quarter':
+                    const tresMesesAtras = new Date(agora.getTime() - 90 * 24 * 60 * 60 * 1000);
+                    return chamadosList.filter(c => new Date(`${c.inicioData}T${c.inicioHora}`) >= tresMesesAtras);
+                case 'year':
+                    const umAnoAtras = new Date(agora.getTime() - 365 * 24 * 60 * 60 * 1000);
+                    return chamadosList.filter(c => new Date(`${c.inicioData}T${c.inicioHora}`) >= umAnoAtras);
+                default:
+                    return chamadosList;
+            }
+        }
+
+        function atualizarGraficoEmpresas(chamadosFiltrados) {
+            const empresas = ['Bestcred', 'Maxicred', 'Daycred', 'Bxcred', 'Apapa'];
+            const dados = empresas.map(empresa => {
+                const chamadosEmpresa = chamadosFiltrados.filter(c => c.empresa === empresa);
+                return {
+                    empresa,
+                    total: chamadosEmpresa.length,
+                    concluidos: chamadosEmpresa.filter(c => c.status === 'concluido').length,
+                    abertos: chamadosEmpresa.filter(c => c.status === 'aberto').length
+                };
+            });
+            
+            const ctx = document.getElementById('empresaChart').getContext('2d');
+            
+            if (charts.empresaChart) {
+                charts.empresaChart.destroy();
+            }
+            
+            charts.empresaChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: empresas,
+                    datasets: [
+                        {
+                            label: 'Concluídos',
+                            data: dados.map(d => d.concluidos),
+                            backgroundColor: '#10b981',
+                            borderColor: '#0da271',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Em Aberto',
+                            data: dados.map(d => d.abertos),
+                            backgroundColor: '#3b82f6',
+                            borderColor: '#2563eb',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function atualizarGraficoTendencia(chamadosFiltrados) {
+            // Agrupar por mês
+            const meses = {};
+            chamadosFiltrados.forEach(chamado => {
+                const data = new Date(`${chamado.inicioData}T${chamado.inicioHora}`);
+                const mesAno = `${data.getMonth() + 1}/${data.getFullYear()}`;
+                
+                if (!meses[mesAno]) {
+                    meses[mesAno] = { total: 0, concluidos: 0 };
+                }
+                
+                meses[mesAno].total++;
+                if (chamado.status === 'concluido') {
+                    meses[mesAno].concluidos++;
+                }
+            });
+            
+            const labels = Object.keys(meses);
+            const totais = Object.values(meses).map(m => m.total);
+            const concluidos = Object.values(meses).map(m => m.concluidos);
+            
+            const ctx = document.getElementById('tendenciaChart').getContext('2d');
+            
+            if (charts.tendenciaChart) {
+                charts.tendenciaChart.destroy();
+            }
+            
+            charts.tendenciaChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Total de Chamados',
+                            data: totais,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Chamados Concluídos',
+                            data: concluidos,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function atualizarGraficoResponsavel(chamadosFiltrados) {
+            const responsaveis = ['Marco', 'Leonardo', 'Gustavo'];
+            const dados = responsaveis.map(responsavel => {
+                const chamadosResp = chamadosFiltrados.filter(c => c.responsavel === responsavel);
+                return {
+                    responsavel,
+                    total: chamadosResp.length,
+                    concluidos: chamadosResp.filter(c => c.status === 'concluido').length,
+                    taxaConclusao: chamadosResp.length > 0 ? 
+                        Math.round((chamadosResp.filter(c => c.status === 'concluido').length / chamadosResp.length) * 100) : 0
+                };
+            });
+            
+            const ctx = document.getElementById('responsavelChart').getContext('2d');
+            
+            if (charts.responsavelChart) {
+                charts.responsavelChart.destroy();
+            }
+            
+            charts.responsavelChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: responsaveis,
+                    datasets: [
+                        {
+                            label: 'Taxa de Conclusão (%)',
+                            data: dados.map(d => d.taxaConclusao),
+                            backgroundColor: '#8b5cf6',
+                            borderColor: '#7c3aed',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const data = dados[context.dataIndex];
+                                    return [
+                                        `Taxa: ${data.taxaConclusao}%`,
+                                        `Total: ${data.total} chamados`,
+                                        `Concluídos: ${data.concluidos}`
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function atualizarGraficoSLA(chamadosFiltrados) {
+            const slaGroups = {
+                'Sem SLA': chamadosFiltrados.filter(c => !c.sla).length,
+                '1-2 horas': chamadosFiltrados.filter(c => c.sla && (c.sla === '1' || c.sla === '2')).length,
+                '4-8 horas': chamadosFiltrados.filter(c => c.sla && (c.sla === '4' || c.sla === '8')).length,
+                '12-24 horas': chamadosFiltrados.filter(c => c.sla && (c.sla === '12' || c.sla === '24')).length,
+                '48+ horas': chamadosFiltrados.filter(c => c.sla && c.sla === '48').length
+            };
+            
+            const ctx = document.getElementById('slaChart').getContext('2d');
+            
+            if (charts.slaChart) {
+                charts.slaChart.destroy();
+            }
+            
+            charts.slaChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(slaGroups),
+                    datasets: [{
+                        data: Object.values(slaGroups),
+                        backgroundColor: [
+                            '#94a3b8',
+                            '#ef4444',
+                            '#f59e0b',
+                            '#3b82f6',
+                            '#10b981'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                        }
+                    }
+                }
+            });
+        }
+
+        function atualizarTabelaEstatisticas(chamadosFiltrados) {
+            const empresas = ['Bestcred', 'Maxicred', 'Daycred', 'Bxcred', 'Apapa'];
+            const tbody = document.getElementById('estatisticasEmpresaBody');
+            
+            const dados = empresas.map(empresa => {
+                const chamadosEmpresa = chamadosFiltrados.filter(c => c.empresa === empresa);
+                const total = chamadosEmpresa.length;
+                const concluidos = chamadosEmpresa.filter(c => c.status === 'concluido').length;
+                const abertos = chamadosEmpresa.filter(c => c.status === 'aberto').length;
+                const taxaConclusao = total > 0 ? Math.round((concluidos / total) * 100) : 0;
+                
+                // Calcular média SLA
+                const chamadosComSLA = chamadosEmpresa.filter(c => c.sla);
+                const mediaSLA = chamadosComSLA.length > 0 ? 
+                    Math.round(chamadosComSLA.reduce((sum, c) => sum + parseInt(c.sla), 0) / chamadosComSLA.length) : 0;
+                
+                // Calcular tempo médio de resolução
+                const chamadosConcluidos = chamadosEmpresa.filter(c => c.status === 'concluido' && c.dataConclusao);
+                let tempoMedio = 0;
+                if (chamadosConcluidos.length > 0) {
+                    const tempos = chamadosConcluidos.map(c => {
+                        const inicio = new Date(`${c.inicioData}T${c.inicioHora}`);
+                        const fim = new Date(c.dataConclusao);
+                        return (fim - inicio) / (1000 * 60 * 60); // horas
+                    });
+                    tempoMedio = Math.round(tempos.reduce((a, b) => a + b, 0) / tempos.length);
+                }
+                
+                return { empresa, total, concluidos, abertos, taxaConclusao, mediaSLA, tempoMedio };
+            });
+            
+            tbody.innerHTML = dados.map(d => `
+                <tr>
+                    <td><strong>${d.empresa}</strong></td>
+                    <td>${d.total}</td>
+                    <td>${d.concluidos}</td>
+                    <td>${d.abertos}</td>
+                    <td>
+                        ${d.taxaConclusao}%
+                        <div class="progress-bar">
+                            <div class="progress-bar-fill" style="width: ${d.taxaConclusao}%; background: ${d.taxaConclusao >= 80 ? '#10b981' : d.taxaConclusao >= 60 ? '#f59e0b' : '#ef4444'};"></div>
+                        </div>
+                    </td>
+                    <td>${d.mediaSLA > 0 ? `${d.mediaSLA}h` : '-'}</td>
+                    <td>${d.tempoMedio > 0 ? `${d.tempoMedio}h` : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Funções de relatório por empresa
+        function showRelatorioEmpresa() {
+            document.getElementById('relatorioEmpresaModal').classList.add('active');
+            gerarRelatorioEmpresa();
+        }
+
+        function gerarRelatorioEmpresa() {
+            const empresa = document.getElementById('empresaRelatorio').value;
+            const periodo = document.getElementById('periodoRelatorio').value;
+            
+            let chamadosFiltrados = filtrarPorPeriodo(chamados, periodo);
+            if (empresa) {
+                chamadosFiltrados = chamadosFiltrados.filter(c => c.empresa === empresa);
+            }
+            
+            const total = chamadosFiltrados.length;
+            const concluidos = chamadosFiltrados.filter(c => c.status === 'concluido').length;
+            const abertos = chamadosFiltrados.filter(c => c.status === 'aberto').length;
+            const taxaConclusao = total > 0 ? Math.round((concluidos / total) * 100) : 0;
+            
+            // Estatísticas por responsável
+            const responsaveis = {};
+            chamadosFiltrados.forEach(c => {
+                if (!responsaveis[c.responsavel]) {
+                    responsaveis[c.responsavel] = { total: 0, concluidos: 0 };
+                }
+                responsaveis[c.responsavel].total++;
+                if (c.status === 'concluido') responsaveis[c.responsavel].concluidos++;
+            });
+            
+            const relatorioContent = document.getElementById('relatorioEmpresaContent');
+            relatorioContent.innerHTML = `
+                <div style="margin-bottom: 2rem;">
+                    <h4 style="color: var(--gray-700); margin-bottom: 1rem;">Resumo do Relatório</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                        <div style="background: var(--gray-50); padding: 1rem; border-radius: 8px;">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--primary);">${total}</div>
+                            <div style="color: var(--gray-600);">Total de Chamados</div>
+                        </div>
+                        <div style="background: var(--gray-50); padding: 1rem; border-radius: 8px;">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--success);">${concluidos}</div>
+                            <div style="color: var(--gray-600);">Concluídos</div>
+                        </div>
+                        <div style="background: var(--gray-50); padding: 1rem; border-radius: 8px;">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--warning);">${abertos}</div>
+                            <div style="color: var(--gray-600);">Em Aberto</div>
+                        </div>
+                        <div style="background: var(--gray-50); padding: 1rem; border-radius: 8px;">
+                            <div style="font-size: 2rem; font-weight: bold; color: ${taxaConclusao >= 80 ? 'var(--success)' : taxaConclusao >= 60 ? 'var(--warning)' : 'var(--danger)'};">${taxaConclusao}%</div>
+                            <div style="color: var(--gray-600);">Taxa de Conclusão</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 2rem;">
+                    <h4 style="color: var(--gray-700); margin-bottom: 1rem;">Desempenho por Responsável</h4>
+                    <table class="stats-table">
+                        <thead>
+                            <tr>
+                                <th>Responsável</th>
+                                <th>Total</th>
+                                <th>Concluídos</th>
+                                <th>Taxa</th>
+                                <th>Desempenho</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Object.entries(responsaveis).map(([responsavel, dados]) => {
+                                const taxa = dados.total > 0 ? Math.round((dados.concluidos / dados.total) * 100) : 0;
+                                return `
+                                    <tr>
+                                        <td>${responsavel}</td>
+                                        <td>${dados.total}</td>
+                                        <td>${dados.concluidos}</td>
+                                        <td>${taxa}%</td>
+                                        <td>
+                                            <div class="progress-bar">
+                                                <div class="progress-bar-fill" style="width: ${taxa}%; background: ${taxa >= 80 ? '#10b981' : taxa >= 60 ? '#f59e0b' : '#ef4444'};"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                
+                ${total > 0 ? `
+                    <div>
+                        <h4 style="color: var(--gray-700); margin-bottom: 1rem;">Últimos Chamados</h4>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table class="stats-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Cliente</th>
+                                        <th>SLA</th>
+                                        <th>Status</th>
+                                        <th>Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${chamadosFiltrados.slice(0, 10).map(c => `
+                                        <tr>
+                                            <td>#${c.id.toString().slice(-6)}</td>
+                                            <td>${c.pessoa}</td>
+                                            <td>${c.sla || 'Sem SLA'}</td>
+                                            <td><span class="status-badge ${getStatusClass(c)}">${getStatusText(c)}</span></td>
+                                            <td>${formatarDataHora(c.inicioData, c.inicioHora)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                ` : '<p style="text-align: center; color: var(--gray-500); padding: 2rem;">Nenhum dado encontrado para os filtros selecionados.</p>'}
+            `;
+        }
+
+        function exportarRelatorioEmpresa() {
+            const empresa = document.getElementById('empresaRelatorio').value || 'Todas_Empresas';
+            const periodo = document.getElementById('periodoRelatorio').value;
+            
+            let chamadosFiltrados = filtrarPorPeriodo(chamados, periodo);
+            if (empresa !== 'Todas_Empresas') {
+                chamadosFiltrados = chamadosFiltrados.filter(c => c.empresa === empresa);
+            }
+            
+            const dadosExcel = chamadosFiltrados.map(chamado => ({
+                'ID': chamado.id,
+                'EMPRESA': chamado.empresa,
+                'CLIENTE': chamado.pessoa,
+                'SLA (horas)': chamado.sla || 'Não definido',
+                'INÍCIO': formatarDataHora(chamado.inicioData, chamado.inicioHora),
+                'FINAL': formatarDataHora(chamado.finalData, chamado.finalHora),
+                'ASSUNTO': chamado.assunto,
+                'OBSERVAÇÃO': chamado.observacao || '',
+                'SOLUÇÃO': chamado.solucao,
+                'RESPONSÁVEL': chamado.responsavel,
+                'STATUS': getStatusText(chamado),
+                'DATA CONCLUSÃO': chamado.dataConclusao || '',
+                'DATA REGISTRO': chamado.dataRegistro,
+                'ÚLTIMA ATUALIZAÇÃO': chamado.dataAtualizacao || ''
+            }));
+            
+            const ws = XLSX.utils.json_to_sheet(dadosExcel);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Relatório_Empresa");
+            
+            const fileName = `relatorio_${empresa}_${periodo}_${new Date().toISOString().slice(0,10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            
+            showNotification('Relatório exportado com sucesso!', 'success');
+        }
+
+        // Funções de exportação
+        function selectExportFormat(format) {
+            selectedExportFormat = format;
+            document.getElementById('excelOption').style.border = format === 'excel' ? '2px solid var(--primary)' : '1px solid var(--gray-300)';
+            document.getElementById('excelOption').style.background = format === 'excel' ? 'rgba(37, 99, 235, 0.05)' : 'white';
+            document.getElementById('csvOption').style.border = format === 'csv' ? '2px solid var(--primary)' : '1px solid var(--gray-300)';
+            document.getElementById('csvOption').style.background = format === 'csv' ? 'rgba(37, 99, 235, 0.05)' : 'white';
+        }
+
+        function exportData(format) {
+            selectedExportFormat = format;
+            document.getElementById('exportModal').classList.add('active');
+        }
+
+        function performExport() {
+            if (chamados.length === 0) {
+                alert('Não há dados para exportar!');
+                return;
+            }
+            
+            if (selectedExportFormat === 'excel') {
+                exportToExcel();
+            } else {
+                exportToCSV();
+            }
+            
+            closeModal('exportModal');
+        }
+
+        function exportToExcel() {
+            const dadosExcel = chamados.map(chamado => ({
+                'ID': chamado.id,
+                'EMPRESA': chamado.empresa,
+                'CLIENTE': chamado.pessoa,
+                'SLA (horas)': chamado.sla || 'Não definido',
+                'INÍCIO': formatarDataHora(chamado.inicioData, chamado.inicioHora),
+                'FINAL': formatarDataHora(chamado.finalData, chamado.finalHora),
+                'ASSUNTO': chamado.assunto,
+                'OBSERVAÇÃO': chamado.observacao || '',
+                'SOLUÇÃO': chamado.solucao,
+                'RESPONSÁVEL': chamado.responsavel,
+                'STATUS': getStatusText(chamado),
+                'DATA CONCLUSÃO': chamado.dataConclusao || '',
+                'DATA REGISTRO': chamado.dataRegistro,
+                'ÚLTIMA ATUALIZAÇÃO': chamado.dataAtualizacao || ''
+            }));
+            
+            const ws = XLSX.utils.json_to_sheet(dadosExcel);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Chamados");
+            
+            const fileName = `chamados_${new Date().toISOString().slice(0,10)}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            
+            showNotification('Dados exportados para Excel com sucesso!', 'success');
+        }
+
+        function exportToCSV() {
+            let csvContent = "ID;EMPRESA;CLIENTE;SLA (horas);INÍCIO;FINAL;ASSUNTO;OBSERVAÇÃO;SOLUÇÃO;RESPONSÁVEL;STATUS;DATA CONCLUSÃO;DATA REGISTRO;ÚLTIMA ATUALIZAÇÃO\n";
+            
+            chamados.forEach(chamado => {
+                const linha = [
+                    chamado.id,
+                    `"${chamado.empresa}"`,
+                    `"${chamado.pessoa}"`,
+                    chamado.sla || "Não definido",
+                    `"${formatarDataHora(chamado.inicioData, chamado.inicioHora)}"`,
+                    `"${formatarDataHora(chamado.finalData, chamado.finalHora)}"`,
+                    `"${chamado.assunto.replace(/"/g, '""')}"`,
+                    `"${(chamado.observacao || '').replace(/"/g, '""')}"`,
+                    `"${chamado.solucao.replace(/"/g, '""')}"`,
+                    `"${chamado.responsavel}"`,
+                    `"${getStatusText(chamado)}"`,
+                    `"${chamado.dataConclusao || ''}"`,
+                    `"${chamado.dataRegistro}"`,
+                    `"${chamado.dataAtualizacao || ''}"`
+                ].join(';');
+                
+                csvContent += linha + "\n";
+            });
+            
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `chamados_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showNotification('Dados exportados para CSV com sucesso!', 'success');
+        }
+
+        // Funções auxiliares
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showNotification(message, type) {
+            // Implementação simplificada - em produção, usar um sistema de notificações mais elaborado
+            alert(message);
+        }
+
+        // Inicializar exportação como Excel por padrão
+        selectExportFormat('excel');
+    </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>
